@@ -1,132 +1,81 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# PocketOS API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend API for **PocketOS** — an offline-first personal finance & life-management platform featuring multi-wallet tracking, delta sync, collaborative Family Saving / Team Funds, cloud receipt backup, and a Gemini-powered AI assistant.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Tech Stack
 
-## Description
+- **Framework**: [NestJS v12](https://nestjs.com/) (ESM, Express adapter) + TypeScript 6
+- **Database & ORM**: PostgreSQL + [Drizzle ORM](https://orm.drizzle.team/) (`@nestjs/drizzle`, `pg`, `drizzle-kit`)
+- **Cache & Rate-Limit Store**: Redis via [`ioredis`](https://github.com/redis/ioredis)
+- **Authentication & RBAC**: `@nestjs/authentication`, `@nestjs/authorization` (JWT Access/Refresh + Google OAuth)
+- **Validation**: [Zod](https://zod.dev/) (NestJS 12 `StandardSchemaValidationPipe`)
+- **AI Engine**: Google Gemini API (`@google/genai`)
+- **Object Storage**: Cloudflare R2 / S3-compatible (`@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`)
+- **API Docs & Observability**: `@nestjs/swagger`, `@nestjs/terminus`
+- **Security & Performance**: `helmet`, `compression`, `@nestjs/throttler`
+- **Testing & Tooling**: Vitest, Supertest, `oxlint`, Prettier
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Prerequisites
 
-## Project setup
+- **Node.js** v22+
+- **PostgreSQL** 16+
+- **Redis** 7+
 
-```bash
-$ npm install
-```
+## Getting Started
 
-## Compile and run the project
+1. **Install dependencies**
 
-```bash
-# development
-$ npm run start
+   ```bash
+   npm install
+   ```
 
-# watch mode
-$ npm run start:dev
+2. **Configure environment variables**
 
-# production mode
-$ npm run start:prod
-```
+   Copy `.env.example` to `.env` and fill in your local credentials:
 
-## Run tests
+   ```bash
+   cp .env.example .env
+   ```
 
-```bash
-# unit tests
-$ npm run test
+3. **Run the application**
 
-# e2e tests
-$ npm run test:e2e
+   ```bash
+   # development (watch mode)
+   npm run start:dev
 
-# test coverage
-$ npm run test:cov
-```
+   # standard start
+   npm run start
 
-## Deployment
+   # production
+   npm run build
+   npm run start:prod
+   ```
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## Scripts
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+| Command | Description |
+| :--- | :--- |
+| `npm run build` | Compile TypeScript via Nest CLI |
+| `npm run start:dev` | Start dev server with file watching |
+| `npm run lint` | Run `oxlint --type-aware` on `src/` and `test/` |
+| `npm run format` | Format `src/` and `test/` with Prettier |
+| `npm test` | Run unit tests with Vitest |
+| `npm run test:watch` | Run Vitest in watch mode |
+| `npm run test:cov` | Run unit tests with coverage |
+| `npm run test:e2e` | Run end-to-end tests (`vitest.config.e2e.ts`) |
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+## Core Architecture & Modules
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+- **Auth & Sessions**: JWT access + long-lived refresh tokens, Google OAuth, and guest-to-user merge support for offline-first clients.
+- **Delta Sync (`/sync/push`, `/sync/pull`)**: Incremental offline-first synchronization using `updated_at` and soft-delete (`deleted_at`) timestamps.
+- **Personal Finance & Life OS**: Wallets, transactions, budgets, tasks, habits, goals, and net-worth tracking.
+- **Family Saving & Team Fund**: Shared pools with role-based permissions (`Admin`, `Member`), contribution tracking, audit logs, and real-time updates.
+- **AI Assistant**: Natural language expense/task parsing, financial insights, and per-user daily quota enforcement via Redis.
+- **Receipt Storage**: Pre-signed upload/download URLs backed by Cloudflare R2.
+- **Exchange Rates**: Scheduled daily currency rate updates (`@nestjs/schedule`) cached in Redis.
 
-## Observability
+## Project Conventions
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
-```
-
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand:
-
-```bash
-$ npm install @nestjs/observe
-```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- **ESM-only**: Relative TypeScript imports must end in `.js` (e.g., `import { AppModule } from './app.module.js'`).
+- **Vitest**: Unit tests live beside source files as `*.spec.ts` and use `vi.fn()` for mocks.
+- **No `__dirname`**: Use `import.meta.dirname` where directory paths are needed.
